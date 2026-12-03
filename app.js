@@ -57,6 +57,18 @@ const sessionOptions={
 
 app.use(session(sessionOptions));
 app.use(flash());
+app.get("/",(req,res)=>{
+    res.send("home page")
+})
+ 
+app.use((req,res,next) => {
+    res.locals.success =req.flash("success");
+    res.locals.error =req.flash("error");
+    console.log(res.locals.success)
+    next();
+})
+
+
 app.use(passport.initialize());
 app.use(passport.session());
 passport.use(new LocalStrategy(User.authenticate()));
@@ -71,9 +83,7 @@ passport.deserializeUser(User.deserializeUser());
 
 //home route
 
-app.get("/",(req,res)=>{
-    res.send("home page")
-})
+
 //demo user
 app.get("/demouser",async(req,res)=>{
     let fakeUser=new User({
