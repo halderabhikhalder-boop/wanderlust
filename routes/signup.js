@@ -15,9 +15,15 @@ router.post("/signup",async(req,res)=>{
     const newUser=new User({email,username});
   const registerUser= await User.register(newUser,password);
   console.log(registerUser);
-  
-  req.flash("success","signup successful! Welcome to Wanderlust");
+  req.login(registerUser,(err)=>{
+    if(err){
+        return next(err);
+    }
+      req.flash("success","signup successful! Welcome to Wanderlust");
   res.redirect("/Listings");
+  })
+  
+
 
     }
     catch(e){
@@ -46,6 +52,15 @@ router.post("/login",passport.authenticate("local",{failureRedirect : "/login",
 
 })
 
+router.get("/logout",(req,res,next)=>{
+ req.logout((err)=>{
+    if(err){
+       return  next(err);
+    }
+    req.flash("success","You are logged out !");
+    res.redirect("/Listings")
+ })
+})
 
 
 

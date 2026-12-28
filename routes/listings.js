@@ -4,6 +4,7 @@ const wrapAsync=require("../utils/wrapasync.js")
 const expressError=require("../utils/expressError.js")
 const {listing_schema,reviewSchema}=require("../schema.js")
 const Listing=require("../models/listing.js")
+const {isLoggedIn}=require("../middleware.js");
 
 
 const validateListing =(req,res,next)=>{
@@ -29,16 +30,15 @@ const allListings =await Listing.find({})
 
 //new route
 
-router.get("/new",(req,res)=>{
-    // if(!req.isAuthenticated()){
-     
-    //     res.redirect("/Listings")
-    // }
+router.get("/new",isLoggedIn,(req,res)=>{
+   
     res.render("listings/new.ejs")
 })
+
+
 //create route
 router.post("/"
-    ,wrapAsync(async(req,res,next)=>{
+    ,isLoggedIn,wrapAsync(async(req,res,next)=>{
        let result= listing_schema.validate(req.body);
        console.log(result)
        
@@ -65,7 +65,7 @@ router.get("/:id",wrapAsync(async(req,res)=>{
 
 
 //edit route
-router.get("/:id/edit",wrapAsync(async(req,res)=>{
+router.get("/:id/edit",isLoggedIn,wrapAsync(async(req,res)=>{
       let {id}=req.params;
   const listing= await Listing.findById(id)
    if(!listing){
@@ -76,7 +76,7 @@ router.get("/:id/edit",wrapAsync(async(req,res)=>{
   res.render("listings/edit.ejs",{listing})
 }))
 //update route
-router.put("/:id",wrapAsync(async(req,res)=>{
+router.put("/:id",isLoggedIn,wrapAsync(async(req,res)=>{
     let {id}=req.params;
      if(!req.body.listing){
           throw  new expressError(400,"send valid data for listing")
@@ -89,7 +89,7 @@ router.put("/:id",wrapAsync(async(req,res)=>{
 
 //delete route
 
-router.delete("/:id/delete",wrapAsync(async(req,res)=>{
+router.delete("/:id/delete",isLoggedIn,wrapAsync(async(req,res)=>{
      let {id}=req.params;
   await  Listing.findByIdAndDelete(id)
   req.flash("success","Listing deleted : ");
